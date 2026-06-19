@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Surprise ❤️</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:system-ui,sans-serif;
+}
+
+body{
+background:#0b1220;
+overflow:hidden;
+}
+
+/* LOGIN */
+
+#login{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#0f172a,#1e293b);
+padding:20px;
+}
+
+.box{
+width:100%;
+max-width:400px;
+padding:30px;
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(12px);
+border-radius:18px;
+color:white;
+}
+
+input{
+width:100%;
+padding:14px;
+margin:10px 0;
+border:none;
+border-radius:12px;
+background:#111827;
+color:white;
+}
+
+button{
+width:100%;
+padding:14px;
+border:none;
+border-radius:12px;
+background:#22c55e;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+/* BIRTHDAY */
+
+#birthday{
+display:none;
+height:100vh;
+justify-content:center;
+align-items:center;
+background:radial-gradient(circle,#ffe5ec,#0b1220);
+padding:20px;
+}
+
+/* CARD */
+
+#cardWrapper{
+position:relative;
+width:min(360px,92vw);
+height:min(760px,92vh);
+perspective:1500px;
+}
+
+#giftCard{
+position:absolute;
+inset:0;
+background:linear-gradient(135deg,#fff,#ffdede);
+border-radius:20px;
+display:flex;
+justify-content:center;
+align-items:center;
+cursor:pointer;
+transition:1s;
+transform-origin:left;
+z-index:2;
+}
+
+#cardWrapper.open #giftCard{
+transform:rotateY(-180deg);
+opacity:0;
+}
+
+#insideCard{
+position:absolute;
+inset:0;
+background:white;
+border-radius:20px;
+padding:15px;
+overflow-y:auto;
+opacity:0;
+transform:scale(.8);
+transition:1s;
+}
+
+#cardWrapper.open #insideCard{
+opacity:1;
+transform:scale(1);
+}
+
+/* SLIDESHOW */
+
+.slideshow img{
+width:100%;
+height:240px;
+object-fit:cover;
+border-radius:15px;
+margin-bottom:10px;
+}
+
+/* GALLERY */
+
+.memory-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:8px;
+}
+
+.memory-grid img{
+width:100%;
+aspect-ratio:1;
+object-fit:cover;
+border-radius:10px;
+cursor:pointer;
+transition:.3s;
+}
+
+.memory-grid img:hover{
+transform:scale(1.05);
+}
+
+/* TYPEWRITER */
+
+.love-msg{
+margin-top:15px;
+white-space:pre-line;
+line-height:1.6;
+text-align:left;
+}
+
+/* VIEWER */
+
+#photoViewer{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.95);
+display:flex;
+justify-content:center;
+align-items:center;
+opacity:0;
+visibility:hidden;
+transition:.4s;
+z-index:999;
+}
+
+#photoViewer.show{
+opacity:1;
+visibility:visible;
+}
+
+#viewerImg{
+width:min(90vw,700px);
+border-radius:20px;
+transform:scale(.6);
+transition:.4s;
+}
+
+#photoViewer.show #viewerImg{
+transform:scale(1);
+}
+
+/* NAV */
+
+.navBtn{
+position:absolute;
+top:50%;
+transform:translateY(-50%);
+font-size:40px;
+color:white;
+cursor:pointer;
+user-select:none;
+}
+
+#prev{left:20px;}
+#next{right:20px;}
+
+/* HEARTS */
+
+.heart{
+position:fixed;
+bottom:-20px;
+color:pink;
+animation:up 4s linear forwards;
+}
+
+@keyframes up{
+to{
+transform:translateY(-120vh);
+opacity:0;
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="box">
+    <h2>Secure Portal</h2>
+    <input id="user" placeholder="Enter ID">
+    <input id="pass" type="password" placeholder="Access Key">
+    <button onclick="enter()">Verify</button>
+  </div>
+</div>
+
+<!-- BIRTHDAY -->
+<div id="birthday">
+
+  <div id="cardWrapper">
+
+    <div id="giftCard" onclick="openCard()">
+      <h2>🎁 Tap to Open</h2>
+    </div>
+
+    <div id="insideCard">
+
+      <h2>🎂 Happy Birthday ❤️</h2>
+      <h3 id="name"></h3>
+
+      <!-- SLIDESHOW -->
+      <div class="slideshow">
+        <img id="slideImage" src="photos/pic1.jpg">
+      </div>
+
+      <!-- GALLERY -->
+      <div class="memory-grid">
+        <img src="photos/pic1.jpg" class="p">
+        <img src="photos/pic2.jpg" class="p">
+        <img src="photos/pic3.jpg" class="p">
+        <img src="photos/pic4.jpg" class="p">
+        <img src="photos/pic5.jpg" class="p">
+        <img src="photos/pic6.jpg" class="p">
+        <img src="photos/pic7.jpg" class="p">
+        <img src="photos/pic8.jpg" class="p">
+      </div>
+
+      <!-- LOVE LETTER -->
+      <p class="love-msg" id="typewriter"></p>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- VIEWER -->
+<div id="photoViewer">
+  <div id="prev" class="navBtn">&#10094;</div>
+  <img id="viewerImg">
+  <div id="next" class="navBtn">&#10095;</div>
+</div>
+
+<audio id="music"></audio>
+
+<script>
+
+const songs=[
+"music/song1.mp3",
+"music/song2.mp3",
+"music/song3.mp3"
+];
+
+let opened=false;
+let index=0;
+
+function enter(){
+
+let u=document.getElementById("user").value;
+let p=document.getElementById("pass").value;
+
+if(p!=="dear putt"){
+alert("DENIED");
+return;
+}
+
+document.getElementById("login").style.display="none";
+document.getElementById("birthday").style.display="flex";
+document.getElementById("name").innerText=u||"My Love ❤️";
+
+}
+
+function openCard(){
+
+if(opened) return;
+opened=true;
+
+document.getElementById("cardWrapper").classList.add("open");
+playMusic();
+typeWriter();
+
+}
+
+function playMusic(){
+let a=document.getElementById("music");
+a.src=songs[Math.floor(Math.random()*songs.length)];
+a.loop=true;
+a.play();
+}
+
+/* SLIDESHOW */
+
+let slides=[
+"photos/pic1.jpg",
+"photos/pic2.jpg",
+"photos/pic3.jpg",
+"photos/pic4.jpg"
+];
+
+setInterval(()=>{
+index++;
+if(index>=slides.length)index=0;
+document.getElementById("slideImage").src=slides[index];
+},3000);
+
+/* TYPEWRITER */
+
+function typeWriter(){
+let text = `Today is all about celebrating you—the person who brings so much joy into my life.
+
+On your special day, I pray that God blesses you with the courage to pursue your biggest dreams and the favor to achieve them.
+
+May you find success in everything you touch and happiness in every moment.
+
+You deserve the entire world, and I hope this year brings you exactly that.
+
+Happy birthday ❤️`;
+
+
+let i=0;
+let el=document.getElementById("typewriter");
+
+let t=setInterval(()=>{
+el.innerHTML+=text[i];
+i++;
+if(i>=text.length)clearInterval(t);
+},40);
+}
+
+/* PHOTO VIEWER */
+
+let imgs=document.querySelectorAll(".p");
+let viewer=document.getElementById("photoViewer");
+let vimg=document.getElementById("viewerImg");
+
+imgs.forEach((img,i)=>{
+img.onclick=()=>{
+index=i;
+vimg.src=img.src;
+viewer.classList.add("show");
+}
+});
+
+document.getElementById("next").onclick=()=>{
+index=(index+1)%imgs.length;
+vimg.src=imgs[index].src;
+}
+
+document.getElementById("prev").onclick=()=>{
+index=(index-1+imgs.length)%imgs.length;
+vimg.src=imgs[index].src;
+}
+
+viewer.onclick=(e)=>{
+if(e.target===viewer) viewer.classList.remove("show");
+}
+
+/* HEARTS */
+
+setInterval(()=>{
+let h=document.createElement("div");
+h.className="heart";
+h.innerHTML="❤️";
+h.style.left=Math.random()*100+"vw";
+document.body.appendChild(h);
+setTimeout(()=>h.remove(),4000);
+},300);
+
+</script>
+
+</body>
+</html>
